@@ -6,6 +6,8 @@
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
+    "keep-alive": "node keep-alive.js",
+    "start:all": "node -e \"const cp=require('child_process'); cp.spawn('node',['server/index.js'],{stdio:'inherit',shell:true}); cp.spawn('node',['keep-alive.js'],{stdio:'inherit',shell:true});\"",
     "seed": "node server/seed.js",
     "backup": "node server/backup.js",
     "test": "node tests/ui.test.js"

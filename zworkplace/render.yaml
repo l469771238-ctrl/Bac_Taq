@@ -9,11 +9,15 @@ services:
     plan: free
     region: frankfurt
     healthCheckPath: /api/health
+    startCommand: bash start.sh
     envVars:
       - key: ZSTORAGE
         value: s3
       - key: NODE_ENV
         value: production
+      # بعد ما تحصل على رابط Render، ضعه هنا:
+      # - key: KEEP_ALIVE_BASE
+      #   value: https://z-project-workplace.onrender.com
       # باقي إعدادات التخزين تُضاف من لوحة Render (سرية)
       # ZS3_ENDPOINT · ZS3_BUCKET · ZS3_KEY · ZS3_SECRET · ZS3_REGION
       # ZTEACHER_PASS
