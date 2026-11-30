@@ -11,11 +11,14 @@ COPY css ./css
 COPY fonts ./fonts
 COPY index.html ./
 COPY data ./data
+COPY keep-alive.js ./
+COPY start.sh ./
+RUN chmod +x start.sh
 
 ENV PORT=8080
 ENV NODE_ENV=production
 
 EXPOSE 8080
 
-# السيرفر بيحمّل كشف الأسماء من data/students.csv أول تشغيل
-CMD ["node", "server/index.js"]
+# تشغيل السيرفر + keep-alive معًا لمنع نوم السيرفر المجاني
+CMD ["bash", "start.sh"]
