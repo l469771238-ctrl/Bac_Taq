@@ -1025,32 +1025,66 @@ const ico = (n, cls) => (window.icon ? window.icon(n, cls || '') : '');
     try { d = await api('GET', '/api/teacher/chat/' + sid); } catch (e) {
       box.innerHTML = `<div class="empty"><p>${esc(e.message)}</p></div>`; return;
     }
-    box.innerHTML = `
-      <div class="chat-thread-head">
-        <button class="chip gray" id="ch-back">‹ رجوع</button>
-        <b style="font-size:15px">${esc(d.student.name)}</b>
-      </div>
-      <div class="chat-scroll" id="ch-msgs">
-        ${d.msgs.length
-          ? bubbleList(d.msgs.map((m) => ({
-              body: m.body, at: m.at, name: 'مس أسماء', avatar: '',
-              mine: true,
-            })))
-          : `<div class="empty"><div class="e-ico">${ico("chat","ic-xl")}</div><p>مفيش رسايل لسه — ابدأي</p></div>`}
-      </div>
-      <div class="composer">
-        <textarea class="composer-in" id="ch-in" rows="1" placeholder="اكتبي رسالة…"></textarea>
-        <button class="composer-send" id="ch-send" title="إرسال">${ico('send','ic')}</button>
+
+    const timeMarker = (ts) => {
+      if (!ts) return '';
+      const dt = new Date(ts);
+      const now = new Date();
+      const isToday = dt.toDateString() === now.toDateString();
+      const label = isToday ? 'اليوم' : dt.toLocaleDateString('ar-EG');
+      return `<div class="time-wrap"><div class="time-line"></div><div class="time-text">${esc(label)}</div><div class="time-line"></div></div>`;
+    };
+
+    const renderMsg = (m) => {
+      const t = m.at ? new Date(m.at).toLocaleTimeString('ar-EG', {hour:'2-digit',minute:'2-digit'}) : '';
+      const mine = (m.from || '').toString() === (st.me?.id || '').toString();
+      return `
+        <div class="msg ${mine?'mine':''}">
+          <div class="bubble">${esc(m.body)}</div>
+          <div class="time">${esc(t)}</div>
+        </div>`;
+    };
+
+    const emptyState = () => `
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <p>مفيش رسايل لسه — ابدأي محادثة جديدة</p>
       </div>`;
+
+    box.innerHTML = `
+      <div class="chat-new">
+        <div class="header">
+          <div class="left" id="ch-back">
+            <div class="avatar-wrap">${ico('arrow-left','ic')}</div>
+            <div class="info">
+              <h3>${esc(d.student.name)}</h3>
+              <span>متصل</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="icon-btn" title="معلومات">${ico('info','ic')}</button>
+            <button class="icon-btn" title="المزيد">${ico('more-vert','ic')}</button>
+          </div>
+        </div>
+        <div class="scroll" id="ch-msgs">
+          ${timeMarker(d.msgs[0]?.at)}
+          ${d.msgs.length ? d.msgs.map(renderMsg).join('') : emptyState()}
+        </div>
+        <div class="composer">
+          <div class="input-wrap">
+            <textarea class="composer-in" id="ch-in" rows="1" placeholder="اكتب رسالة…"></textarea>
+          </div>
+          <button class="send" id="ch-send" title="إرسال">${ico('send','ic')}</button>
+        </div>
+      </div>`;
+
     let chEs = null;
 
     const appendMsg = (m) => {
       const box2 = $('#ch-msgs');
       const empty = box2.querySelector('.empty');
       if (empty) { empty.remove(); }
-      box2.insertAdjacentHTML('beforeend',
-        bubbleList([{ body: m.body, at: m.at, name: 'مس أسماء', avatar: '', mine: true }])
-      );
+      box2.insertAdjacentHTML('beforeend', timeMarker(m.at) + renderMsg(m));
       box2.scrollTop = box2.scrollHeight;
     };
 
